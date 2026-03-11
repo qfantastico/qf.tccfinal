@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Jaquetas e Blusas — FANTASTIC clothes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+   
+    <script>
+        // Configurações personalizadas para o Tailwind (cores e fontes)
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { beige: '#F5EFE6', softgray: '#F3F4F6' }, // Cria cores customizadas
+                    fontFamily: { sans: ['Inter', 'Arial', 'sans-serif'] } // Define a fonte padrão
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Define como os produtos serão organizados em grade (grid) */
+        .bloco-sequencia {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            /* 2 colunas no celular */
+            gap: 1rem;
+            /* Espaço entre os produtos */
+            margin-bottom: 3rem;
+        }
+
+        /* Quando a tela for maior que 768px (tablet/PC), usa 4 colunas */
+        @media (min-width: 768px) {
+            .bloco-sequencia {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Estilo do cartão do produto */
+        .card {
+            cursor: pointer;
+            /* Muda o ícone do mouse ao passar por cima */
+            transition: all 0.3s;
+            /* Suaviza animações */
+            position: relative;
+        }
+
+        /* Configura a segunda imagem (que fica escondida atrás da primeira) */
+        .img-secundaria {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            /* Começa invisível */
+            transition: opacity 0.3s;
+            /* Efeito de 'fade' ao aparecer */
+        }
+
+        /* Quando passa o mouse no card, mostra a imagem secundária */
+        .card:hover .img-secundaria {
+            opacity: 1;
+        }
+
+        /* Tamanho das imagens dentro da sacola lateral */
+        .cart-item-img {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            /* Ajusta a imagem sem distorcer */
+        }
+
+        /* Estilo base dos botões de pagamento */
+        .pay-btn {
+            border: 1px solid #000000;
+            transition: all 0.2s;
+        }
+
+        /* Estilo do botão de pagamento quando for selecionado */
+        .pay-btn.active {
+            border-color: black;
+            background-color: #e0cca6;
+        }
+    </style>
+</head>
+
+<body class="font-sans bg-white text-gray-800 antialiased">
+    <header class="fixed inset-x-0 top-0 z-40 bg-white/80 md:bg-beige/95 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex-shrink-0">
+                <a href="index.html" class="flex items-center gap-2 text-lg font-extrabold uppercase tracking-tighter">
+                    <img src="./img/ft.logo.jpg" alt="Logo" class="h-20 w-auto">
+                    FANTASTIC clothes
+                </a>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <a href="index.html" class="text-xs font-bold uppercase hover:underline">Home</a>
+                <button class="p-2 rounded-full hover:bg-softgray relative" data-bs-toggle="offcanvas"
+                    data-bs-target="#cartSidebar">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 11V7a4 4 0 10-8 0v4M5 11h14l-1 9H6l-1-9z" />
+                    </svg>
+                    <span id="bagCount"
+                        class="absolute top-1 right-1 flex items-center justify-center h-4 w-4 text-[10px] font-bold bg-black text-white rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-32 max-w-7xl mx-auto px-4 pb-12">
+        <section>
+            <h1 class="text-3xl font-light text-center mb-4 uppercase tracking-widest">Jaquetas e Blusas</h1>
+            <p class="text-center text-gray-400 text-sm mb-12">Conforto e sofisticação para os dias frios</p>
+
+            <div id="vitrine">
+            </div>
+        </section>
+    </main>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartSidebar">
+        <div class="offcanvas-header border-b">
+            <h5 class="font-bold uppercase tracking-widest">Sua Sacola</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body flex flex-col">
+            <div id="cartItemsList" class="flex-1 overflow-y-auto">
+                <p class="text-center text-gray-400 mt-10">Sua sacola está vazia.</p>
+            </div>
+
+            <div id="paymentSection" class="border-t pt-4 mb-4 hidden">
+                <p class="text-[10px] font-bold uppercase text-gray-400 mb-3">Forma de Pagamento</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="selectPayment('pix')" id="btnPix"
+                        class="pay-btn flex flex-col items-center p-3 rounded">
+                        <img src="https://img.icons8.com/material-outlined/24/null/qr-code.png" class="mb-1">
+                        <span class="text-[10px] font-bold uppercase">Pix</span>
+                    </button>
+                    <button onclick="selectPayment('card')" id="btnCard"
+                        class="pay-btn flex flex-col items-center p-3 rounded">
+                        <img src="https://img.icons8.com/material-outlined/24/null/card-guarantee.png" class="mb-1">
+                        <span class="text-[10px] font-bold uppercase">Cartão</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="border-t pt-4">
+                <div class="flex justify-between font-bold text-lg mb-4">
+                    <span>Total:</span>
+                    <span id="cartTotal">R$ 0,00</span>
+                </div>
+                <button id="finishBtn" onclick="finalizarCompra()"
+                    class="w-full bg-gray-300 text-white py-3 font-bold uppercase tracking-widest cursor-not-allowed"
+                    disabled>Selecione o Pagamento</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalProduto" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content overflow-hidden">
+                <div class="modal-body p-0">
+                    <div class="flex flex-col md:flex-row">
+                        <div class="w-full md:w-1/2 bg-gray-100">
+                            <img id="modalImg" src="" class="w-full h-full object-cover min-h-[400px]">
+                        </div>
+                        <div class="w-full md:w-1/2 p-8 relative flex flex-col justify-center">
+                            <button type="button" class="btn-close absolute top-4 right-4"
+                                data-bs-dismiss="modal"></button>
+                            <h2 id="modalNome" class="text-2xl font-bold uppercase mb-2"></h2>
+                            <p id="modalPreco" class="text-xl text-gray-600 mb-6 font-bold"></p>
+                            <button id="addBtn"
+                                class="w-full bg-black text-white py-4 font-bold uppercase tracking-widest hover:bg-gray-800 transition-all">Adicionar
+                                à Sacola</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-50 py-10 border-t text-center">
+        <p class="text-xs text-gray-500">&copy; Direitos Autorais - Quarteto Fantástico</p>
+    </footer>
+
+    <script>
+        // Variáveis globais para controlar o carrinho e o pagamento
+        let selectedPayMethod = null;
+        const cart = [];
+        let currentProduct = {};
+
+        // Banco de dados dos produtos desta página específica
+        const produtosPagina = [
+            { id: 1, nome: "Blusa Moletom Grafite", preco: 159.90, img: "./img/ft1.jpg", imgHover: "./img/ft9.jpg" },
+            { id: 2, nome: "Moletom com Capuz Black", preco: 89.00, img: "./img/ft2.jpg", imgHover: "./img/ft10.jpg" },
+            { id: 14, nome: "Jaqueta Xadrez Casual", preco: 115.90, img: "./img/ft14.jpg", imgHover: "./img/ft14.jpg" },
+            { id: 15, nome: "Jaqueta de Veludo", preco: 144.90, img: "./img/ft15.jpg", imgHover: "./img/ft15.jpg" },
+            { id: 16, nome: "Jaqueta Black Street", preco: 169.90, img: "./img/ft16.jpg", imgHover: "./img/ft16.jpg" },
+            { id: 17, nome: "Blusa de Moletom Soft", preco: 199.90, img: "./img/ft17.jpg", imgHover: "./img/ft17.jpg" },
+            { id: 26, nome: "Moletom Canguru", preco: 149.90, img: "./img/ft26.jpg", imgHover: "./img/ft26.jpg" },
+            { id: 3, nome: "Conjunto Moletom", preco: 119.90, img: "./img/ft3.jpg", imgHover: "./img/ft11.jpg" }
+        ];
+
+        // Função que cria o HTML dos produtos e joga na tela
+        function renderizarVitrine() {
+            const vitrine = document.getElementById('vitrine');
+            const bloco = document.createElement('div');
+            bloco.className = 'bloco-sequencia';
+
+            produtosPagina.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "card";
+                card.onclick = () => openProduct(p.id, p.nome, p.preco, p.img); // Configura o clique
+                card.innerHTML = `
+                    <div class="relative overflow-hidden aspect-[3/4] bg-gray-50 rounded-sm shadow-sm">
+                        <img src="${p.img}" class="w-full h-full object-cover">
+                        <img src="${p.imgHover}" class="img-secundaria w-full h-full object-cover">
+                    </div>
+                    <div class="py-3 text-[11px] uppercase tracking-tighter">
+                        <div class="font-bold">${p.nome}</div>
+                        <div class="text-gray-500 font-semibold">R$ ${p.preco.toFixed(2).replace('.', ',')}</div>
+                    </div>
+                `;
+                bloco.appendChild(card);
+            });
+            vitrine.appendChild(bloco);
+        }
+
+        // Preenche as informações do Modal com o produto clicado
+        function openProduct(id, nome, preco, img) {
+            currentProduct = { id, nome, preco, img };
+            document.getElementById('modalNome').innerText = nome;
+            document.getElementById('modalPreco').innerText = `R$ ${preco.toFixed(2).replace('.', ',')}`;
+            document.getElementById('modalImg').src = img;
+            new bootstrap.Modal(document.getElementById('modalProduto')).show();
+        }
+
+        // Ação de adicionar o produto do modal para a lista do carrinho
+        document.getElementById('addBtn').onclick = () => {
+            cart.push({ ...currentProduct });
+            updateCartUI(); // Atualiza a visualização do carrinho
+            bootstrap.Modal.getInstance(document.getElementById('modalProduto')).hide();
+            new bootstrap.Offcanvas(document.getElementById('cartSidebar')).show();
+        };
+
+        // Atualiza a lista visual da sacola, o total e o contador
+        function updateCartUI() {
+            const list = document.getElementById('cartItemsList');
+            const totalDisplay = document.getElementById('cartTotal');
+            const countDisplay = document.getElementById('bagCount');
+            const paymentSection = document.getElementById('paymentSection');
+
+            if (cart.length === 0) {
+                list.innerHTML = '<p class="text-center text-gray-400 mt-10">Sua sacola está vazia.</p>';
+                paymentSection.classList.add('hidden');
+            } else {
+                list.innerHTML = '';
+                paymentSection.classList.remove('hidden');
+            }
+
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.preco;
+                list.innerHTML += `
+                    <div class="flex gap-3 mb-4 items-center border-b pb-2 px-2">
+                        <img src="${item.img}" class="cart-item-img rounded">
+                        <div class="flex-1">
+                            <p class="text-[10px] font-bold uppercase">${item.nome}</p>
+                            <p class="text-sm">R$ ${item.preco.toFixed(2).replace('.', ',')}</p>
+                            <button onclick="removeItem(${index})" class="text-[9px] text-red-500 uppercase font-bold">Remover</button>
+                        </div>
+                    </div>`;
+            });
+            totalDisplay.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            countDisplay.innerText = cart.length;
+        }
+
+        // Remove um item do array e atualiza a tela
+        function removeItem(index) { cart.splice(index, 1); updateCartUI(); }
+
+        // Ativa visualmente o botão de pagamento escolhido e libera o botão de finalizar
+        function selectPayment(method) {
+            selectedPayMethod = method;
+            document.getElementById('btnPix').classList.remove('active');
+            document.getElementById('btnCard').classList.remove('active');
+            const finishBtn = document.getElementById('finishBtn');
+            finishBtn.disabled = false;
+            finishBtn.classList.remove('bg-gray-300', 'cursor-not-allowed');
+            finishBtn.classList.add('bg-black');
+            finishBtn.innerText = "Finalizar Compra";
+            if (method === 'pix') document.getElementById('btnPix').classList.add('active');
+            else document.getElementById('btnCard').classList.add('active');
+        }
+
+        // Simula a finalização da compra
+        function finalizarCompra() {
+            const msg = selectedPayMethod === 'pix' ? "Gerando código PIX..." : "Redirecionando para operadora de cartão...";
+            alert(`${msg}\n\nPEDIDO REALIZADO!\nA FANTASTIC agradece a sua preferência.`);
+            cart.length = 0; // Limpa o carrinho
+            updateCartUI();
+            bootstrap.Offcanvas.getInstance(document.getElementById('cartSidebar')).hide();
+        }
+
+        // Comando que inicia a criação da vitrine assim que a página abre
+        renderizarVitrine();
+    </script>
+</body>
+ <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</html>

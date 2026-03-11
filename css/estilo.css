@@ -1,0 +1,338 @@
+/* CONFIGURAÇÕES GERAIS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background-color: #ffd388;
+    padding-top: 80px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* MENU SUPERIOR (LOGO ESQUERDA, MENU DIREITA) */
+header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 80px;
+    background: #fac892;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    border-bottom: 2px solid #000000;
+    z-index: 1000;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ff5252;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 20px;
+}
+
+nav a {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #ff4757;
+}
+
+/* --- CONFIGURAÇÕES GERAIS --- */
+html {
+    scroll-behavior: smooth; /* Rolagem suave */
+}
+
+.cart-open {
+    overflow: hidden; /* Trava o scroll quando necessário */
+}
+
+/* CSS INTERNO: Controla o visual específico desta página */
+
+/* Evita que a página role quando um menu ou modal estiver aberto */
+.cart-open {
+    overflow: hidden;
+}
+
+/* Faz o movimento de subir e descer a página ser suave e não "travado" */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Centraliza o conteúdo e define uma largura máxima de 1200px */
+.container-principal {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Cria a grade de 4 colunas para os produtos (estilo Renner) */
+.bloco-sequencia {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    /* Divide em 4 partes iguais */
+    gap: 15px;
+    /* Espaço entre as fotos */
+    margin-bottom: 60px;
+    border-top: 1px solid #ddd;
+    padding-top: 20px;
+}
+
+/* INÍCIO DA ALTERAÇÃO: Ajustado .grid para suportar os 5 cards em telas menores */
+.grid {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: nowrap; /* Mantém todos na mesma linha */
+    overflow-x: auto;  /* Adiciona scroll lateral se a tela for muito pequena */
+    padding-bottom: 10px;
+}
+/* FIM DA ALTERAÇÃO */
+
+/* Estilo do Card do produto */
+.card {
+    position: relative;
+    background: #eed4ab;
+    overflow: hidden;
+    cursor: pointer;
+    /* INÍCIO DA ALTERAÇÃO: Garante que os 5 cards caibam dividindo o espaço igualmente */
+    flex: 1; 
+    min-width: 150px; /* Define um tamanho mínimo para não esmagar a foto */
+    /* FIM DA ALTERAÇÃO */
+}
+
+/* Faz a transição de troca de foto ser suave (fade) */
+.card img {
+    width: 100%;
+    display: block;
+    transition: opacity 0.4s ease-in-out;
+}
+
+/* Esconde a segunda imagem por baixo da primeira */
+.img-secundaria {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+}
+
+/* EFEITO HOVER: Quando o mouse passa, a primeira some e a segunda aparece */
+.card:hover .img-principal {
+    opacity: 0;
+}
+
+.card:hover .img-secundaria {
+    opacity: 1;
+}
+
+/* Estilo dos textos abaixo da foto */
+.info-produto {
+    padding: 10px;
+    text-align: left;
+}
+
+.nome {
+    font-size: 12px;
+    color: #ffcf95;
+    text-transform: uppercase;
+}
+
+.preco {
+    font-weight: bold;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* --- ADIÇÃO DO CÓDIGO DE SEQUÊNCIA DE CARDS (COM COMENTÁRIOS) --- */
+
+/* Configuração do grid para 5 colunas conforme seu HTML */
+.grid {
+    display: grid; /* Define o modelo de exibição como grade */
+    grid-template-columns: repeat(5, 1fr); /* Cria exatamente 5 colunas de tamanhos iguais */
+    gap: 20px; /* Define o espaçamento de 20px entre cada card */
+    padding: 20px; /* Espaçamento interno nas bordas da grade */
+    max-width: 1200px; /* Limita a largura total para não esticar demais em monitores grandes */
+    margin: 0 auto; /* Centraliza a grade na tela */
+}
+
+/* Estilização do bloco do card individual */
+.card {
+    text-align: center; /* Centraliza textos e botões dentro do card */
+    background-color: #fff; /* Define o fundo como branco para destacar as fotos */
+    border: 1px solid #ddd; /* Adiciona uma borda fina cinza ao redor do card */
+    padding: 10px; /* Espaço entre o conteúdo e a borda do card */
+}
+
+/* Container que segura as duas fotos no mesmo lugar */
+.swap-container {
+    position: relative; /* Permite que as imagens internas usem 'absolute' para se sobreporem */
+    width: 100%; /* Ocupa toda a largura disponível do card */
+    height: 300px; /* Define uma altura fixa para manter a simetria visual */
+    overflow: hidden; /* Garante que fotos maiores não saiam do limite do bloco */
+    margin-bottom: 10px; /* Espaço entre a foto e o título do produto */
+}
+
+/* Regras aplicadas às duas fotos (frente e verso) dentro do bloco */
+.img-front, 
+.img-back {
+    position: absolute; /* Empilha as imagens uma sobre a outra no mesmo espaço */
+    top: 0; /* Alinha no topo do container */
+    left: 0; /* Alinha à esquerda do container */
+    width: 100%; /* Ajusta a largura da foto ao tamanho do bloco */
+    height: 100%; /* Ajusta a altura da foto ao tamanho do bloco */
+    object-fit: cover; /* Recorta a imagem para preencher o bloco sem achatar o tecido */
+    transition: opacity 0.5s ease; /* Cria o efeito de fade suave de meio segundo na troca */
+}
+
+/* Define que a foto da frente fica por cima e visível inicialmente */
+.img-front {
+    z-index: 2; /* Camada superior */
+    opacity: 1; /* Totalmente visível */
+}
+
+/* Define que a foto de trás (ft28.jpg) fica por baixo e invisível */
+.img-back {
+    z-index: 1; /* Camada inferior */
+    opacity: 0; /* Totalmente transparente */
+}
+
+/* Efeito ao passar o mouse: a imagem da frente fica transparente */
+.card:hover .img-front {
+    opacity: 0; /* Desaparece a foto principal */
+}
+
+/* Efeito ao passar o mouse: a imagem de trás se torna visível */
+.card:hover .img-back {
+    opacity: 1; /* Revela a foto secundária (ft28.jpg) */
+}
+
+/* Estilo do botão comprar para os novos cards */
+.btn-buy {
+    background-color: #000; /* Fundo preto padrão */
+    color: #fff; /* Texto branco */
+    border: none; /* Remove bordas padrões do navegador */
+    padding: 10px 20px; /* Espaçamento interno do botão */
+    cursor: pointer; /* Muda a seta do mouse para a 'mãozinha' de clique */
+    font-weight: bold; /* Deixa o texto do botão em negrito */
+    width: 100%; /* Faz o botão ocupar toda a largura do card */
+}
+
+/* --- FIM DA ADIÇÃO --- */
+
+/* --- RODAPÉ --- */
+footer {
+    background-color: #e8e3d8;
+    padding: 40px 20px;
+    text-align: center;
+    border-top: 1px solid #eee;
+}
+
+.footer a {
+    margin: 0 15px;
+    text-decoration: none;
+    color: #ffe3b0;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.whatsapp {
+    display: block;
+    margin-top: 15px;
+    color: #25d366;
+    text-decoration: none;
+    font-weight: bold;
+}
+/* --- CUSTOMIZAÇÃO DE CORES (ADICIONADO AO FINAL) --- */
+
+/* Altera a cor do título principal da página (Ex: Calça Masculinas e Femininas) */
+main.container h1 {
+    color: #151514; /* Altere aqui para a cor do título que desejar */
+    text-align: center;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+}
+
+/* Altera a cor de fundo especificamente da área onde os cards ficam */
+main.container {
+    background-color: #fff9ed; /* Cor de fundo da seção principal */
+    padding: 20px;
+    border-radius: 10px; /* Deixa as pontas do fundo arredondadas */
+}
+
+/* Se quiser mudar a cor de fundo apenas do espaço entre os cards */
+.grid {
+    background-color: transparent; /* Mude para uma cor se quiser um fundo interno no grid */
+    border-radius: 8px;
+}
+
+/* --- BARRA LATERAL DO CARRINHO (ADICIONADO) --- */
+#side-cart {
+    position: fixed;
+    top: 0;
+    right: -350px; /* Começa escondido */
+    width: 350px;
+    height: 100%;
+    background: #fff;
+    box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+    transition: 0.4s;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+#side-cart.open {
+    right: 0; /* Desliza para dentro */
+}
+
+.cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+#cart-items-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f9f9f9;
+    font-size: 14px;
+}
+
+.close-cart {
+    cursor: pointer;
+    font-size: 24px;
+    background: none;
+    border: none;
+}
+
+/* --- FIM DA CUSTOMIZAÇÃO --- */
+
+
+/* CSS PAGINA BERMUDAS E CALÇAS */
+
